@@ -48,12 +48,32 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visi
 @media(prefers-reduced-motion:no-preference){
  .controls{transition:top .95s ease-in-out}
 }
+
+.sign-hit{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(96vw,178dvh);height:clamp(56px,18vw,33dvh);padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sign-hit:focus-visible{outline:2px solid white;border-radius:12px}
+@media(max-aspect-ratio:4/3){.sign-hit{top:43%}}
+.started .sign-hit{top:50%}
+@media(prefers-reduced-motion:no-preference){.sign-hit{transition:top .95s ease-in-out}}
+main[data-tone="violeta"]{filter:url(#violeta)}
+main[data-tone="cian"]{filter:url(#cian)}
+main[data-tone="verde"]{filter:url(#verde)}
+main[data-tone="naranja"]{filter:url(#naranja)}
 </style>
 <script defer src="cartel.js?v=center1"></script>
 </head>
 <body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+  <!-- Remap the pink highlights while keeping neutral chrome and white digits. -->
+  <filter id="violeta" color-interpolation-filters="sRGB"><feColorMatrix values=".28 0 .72 0 0  0 1 0 0 0  1 0 0 0 0  0 0 0 1 0"/></filter>
+  <filter id="cian" color-interpolation-filters="sRGB"><feColorMatrix values="0 1 0 0 0  .6 0 .4 0 0  1 0 0 0 0  0 0 0 1 0"/></filter>
+  <filter id="verde" color-interpolation-filters="sRGB"><feColorMatrix values="0 1 0 0 0  1 0 0 0 0  0 0 1 0 0  0 0 0 1 0"/></filter>
+  <filter id="naranja" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 0 1 0 0  0 1 0 0 0  0 0 0 1 0"/></filter>
+</defs>
+</svg>
 <main><canvas aria-hidden="true"></canvas>
 <h1><img src="cartel.png" alt="SUPERNARE³"></h1>
+<button class="sign-hit" type="button" aria-label="Cambiar el color de SUPERNARE³"></button>
 <div class="controls">
 <div class="timer" role="timer" aria-label="Tiempo restante hasta el 19 de diciembre de 2026 a las 20:30 en Buenos Aires">
 <div class="unit"><span>00</span><small>Horas</small></div><i aria-hidden="true">:</i>
@@ -66,6 +86,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visi
 </div>
 </main>
 <script>
+const tones = ['fucsia', 'violeta', 'cian', 'verde', 'naranja'];
+const stage = document.querySelector('main');
+let tone = 0;
+document.querySelector('.sign-hit').addEventListener('click', () => {
+  tone = (tone + 1) % tones.length;
+  stage.dataset.tone = tones[tone];
+});
+
 const target = Date.parse('2026-12-19T20:30:00-03:00');
 const digits = document.querySelectorAll('.unit span');
 function tick() {
