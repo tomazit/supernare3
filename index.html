@@ -38,13 +38,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visi
 .started .timer{display:none}
 .started h1{position:absolute;top:50%;left:50%;transform:translate(-50%,-44%)}
 
-.playlist{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 22px;border-radius:30px;border:1px solid #ff50a9;background:#210010e6;color:white;text-decoration:none;font:700 12px Orbitron,Arial,sans-serif;letter-spacing:.06em;box-shadow:0 0 20px #ff008040,inset 0 0 14px #ff00802b}
-.playlist svg{width:22px;fill:#ff72bd}
-.playlist:hover,.playlist:focus-visible{background:#810044;border-color:white;box-shadow:0 0 22px #ff008099}
-.started .controls{top:calc(50% + min(16vw,28dvh) + 12px)}
+.playlist{display:grid;place-items:center;width:48px;height:48px;border-radius:50%}
+.playlist svg{width:38px;height:38px;fill:#ff72bd;filter:drop-shadow(0 0 8px #ff008080)}
+.playlist:hover svg,.playlist:focus-visible svg{fill:white;filter:drop-shadow(0 0 10px #ff0080)}
 @media(max-height:480px) and (min-aspect-ratio:4/3){
  .controls{top:61%;gap:8px}
- .playlist{min-height:40px}
+ .playlist{height:40px}
 }
 @media(prefers-reduced-motion:no-preference){
  .controls{transition:top .95s ease-in-out}
@@ -63,7 +62,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visi
 </div>
 <a class="playlist" href="https://open.spotify.com/playlist/1sxOeINiQkbK1jqp2Hv7qz" target="_blank" rel="noopener noreferrer" aria-label="Escuchar playlist en Spotify">
 <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12"/><g fill="none" stroke="#210010" stroke-linecap="round"><path d="M5 8.5Q12 6 19 10" stroke-width="2.2"/><path d="M6 12Q12 10 18 13.4" stroke-width="1.9"/><path d="M7 15.5Q12 14 17 16.6" stroke-width="1.6"/></g></svg>
-Escuchar playlist
 </a>
 </div>
 </main>
