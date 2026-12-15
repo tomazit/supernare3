@@ -34,8 +34,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visi
 .ready canvas{visibility:visible}
 .ready h1{opacity:0;pointer-events:none}
 .ready main:before,.ready main:after{display:none}
+.started .timer{display:none}
+.started h1{position:absolute;top:50%;left:50%;transform:translate(-50%,-44%)}
 </style>
-<script defer src="cartel.js"></script>
+<script defer src="cartel.js?v=center1"></script>
 </head>
 <body>
 <main><canvas aria-hidden="true"></canvas>
@@ -51,10 +53,15 @@ const target = Date.parse('2026-12-19T20:30:00-03:00');
 const digits = document.querySelectorAll('.unit span');
 function tick() {
   const ms = target - Date.now();
-  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  if (ms <= 0) {
+    document.body.classList.add('started');
+    window.dispatchEvent(new Event('countdownend'));
+    return;
+  }
+  const seconds = Math.ceil(ms / 1000);
   const values = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60];
   digits.forEach((digit,index) => digit.textContent = String(values[index]).padStart(2,'0'));
-  if (ms > 0) setTimeout(tick, ms % 1000 || 1000);
+  setTimeout(tick, ms % 1000 || 1000);
 }
 tick();
 </script>

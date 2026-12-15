@@ -101,6 +101,12 @@ renderer.autoClear=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const mobile=matchMedia('(pointer: coarse), (max-width: 760px)');
 let tx=0,ty=0,rx=0,ry=0,last=0,w,h,width,height;
+let center=document.body.classList.contains('started') ? 1 : 0;
+let transitionStart=null;
+window.addEventListener('countdownend',()=>{
+ transitionStart=performance.now();
+ if(reduced.matches){center=1;draw()}
+});
 function draw(){
  const t=clock.value;
  club.update(t);
@@ -108,7 +114,8 @@ function draw(){
  renderer.clear();
  renderer.render(club.stage,club.camera);
  renderer.clearDepth();
- renderer.setViewport((w-width)/2,h*(w/h<=4/3?.57:.56)-height/2,width,height);
+ const offset=(w/h<=4/3 ? .07 : .06)*(1-center);
+ renderer.setViewport((w-width)/2,h*(.5+offset)-height/2,width,height);
  sign.rotation.set(-.23+ry,.045+rx,.016);
  sparks.forEach((spark,i)=>{
    const pulse=Math.pow(.5+.5*Math.cos(t*2.5-i*4.35),6);
@@ -133,6 +140,9 @@ function animate(now){
  if(document.hidden||reduced.matches||now-last<15)return;
  const dt=Math.min(70,now-last);
  last=now;
+ if(transitionStart!==null && center<1){
+   center=T.MathUtils.smoothstep(now-transitionStart,0,950);
+ }
  clock.value+=dt*.001;
  const a=1-Math.exp(-dt/130);
  const idle=mobile.matches && tx===0 && ty===0;
@@ -144,7 +154,10 @@ function animate(now){
 function aim(x,y){tx=x;ty=y}
 function motion(){
  renderer.setAnimationLoop(reduced.matches?null:animate);
- if(reduced.matches){rx=ry=tx=ty=0;draw()}
+ if(reduced.matches){
+   if(transitionStart!==null) center=1;
+   rx=ry=tx=ty=0;draw();
+ }
 }
 reduced.addEventListener('change',motion);
 window.addEventListener('pointermove',e=>{
