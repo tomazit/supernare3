@@ -54,21 +54,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visi
 @media(max-aspect-ratio:4/3){.sign-hit{top:43%}}
 .started .sign-hit{top:50%}
 @media(prefers-reduced-motion:no-preference){.sign-hit{transition:top .95s ease-in-out}}
-main[data-tone="violeta"]{filter:url(#violeta)}
-main[data-tone="cian"]{filter:url(#cian)}
-main[data-tone="verde"]{filter:url(#verde)}
-main[data-tone="naranja"]{filter:url(#naranja)}
+main[data-tone]{filter:url(#palette)}
 </style>
 <script defer src="cartel.js?v=center1"></script>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
 <defs>
-  <!-- Remap the pink highlights while keeping neutral chrome and white digits. -->
-  <filter id="violeta" color-interpolation-filters="sRGB"><feColorMatrix values=".28 0 .72 0 0  0 1 0 0 0  1 0 0 0 0  0 0 0 1 0"/></filter>
-  <filter id="cian" color-interpolation-filters="sRGB"><feColorMatrix values="0 1 0 0 0  .6 0 .4 0 0  1 0 0 0 0  0 0 0 1 0"/></filter>
-  <filter id="verde" color-interpolation-filters="sRGB"><feColorMatrix values="0 1 0 0 0  1 0 0 0 0  0 0 1 0 0  0 0 0 1 0"/></filter>
-  <filter id="naranja" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 0 1 0 0  0 1 0 0 0  0 0 0 1 0"/></filter>
+  <filter id="palette" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+    <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/>
+  </filter>
 </defs>
 </svg>
 <main><canvas aria-hidden="true"></canvas>
@@ -88,10 +83,38 @@ main[data-tone="naranja"]{filter:url(#naranja)}
 <script>
 const tones = ['fucsia', 'violeta', 'cian', 'verde', 'naranja'];
 const stage = document.querySelector('main');
-let tone = 0;
+const matrix = document.querySelector('#palette feColorMatrix');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+// Each row mixes source RGB channels. Intermediate hues keep the neon saturated.
+const r=[1,0,0], g=[0,1,0], b=[0,0,1];
+const stops = [
+  [r,g,b], [r,g,r],                 // fuchsia, magenta
+  [[.28,0,.72],g,r], [g,g,r],     // violet, blue
+  [g,[.6,0,.4],r], [g,r,r],       // cyan, turquoise
+  [g,r,b], [r,r,g],               // green, yellow
+  [r,b,g], [r,g,g]                // orange, red
+].map(rows => rows.flatMap(row => [...row,0,0]));
+let position=0, destination=0, frame;
+function paintTone(value) {
+  position=value;
+  const index=Math.floor(value);
+  const a=stops[index % stops.length];
+  const b=stops[(index+1) % stops.length];
+  const mix=value-index;
+  const rgb=a.map((v,i) => v+(b[i]-v)*mix);
+  matrix.setAttribute('values', [...rgb,0,0,0,1,0].join(' '));
+}
 document.querySelector('.sign-hit').addEventListener('click', () => {
-  tone = (tone + 1) % tones.length;
-  stage.dataset.tone = tones[tone];
+  cancelAnimationFrame(frame);
+  destination+=2;
+  stage.dataset.tone=tones[(destination/2) % tones.length];
+  const start=performance.now(), from=position;
+  function transition(now) {
+    const t=reduceMotion.matches ? 1 : Math.min(1,Math.max(0,(now-start)/700));
+    paintTone(from+(destination-from)*t*t*(3-2*t));
+    if(t<1) frame=requestAnimationFrame(transition);
+  }
+  transition(start);
 });
 
 const target = Date.parse('2026-12-19T20:30:00-03:00');
