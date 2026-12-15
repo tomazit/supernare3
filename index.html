@@ -11,7 +11,8 @@
 body{background:black;color:white;font-family:Arial,sans-serif}
 main{position:relative;height:100vh;height:100dvh;overflow:hidden;isolation:isolate}
 h1,img{display:block;width:100%;height:100%}
-.timer{position:absolute;top:65%;width:100%;display:flex;justify-content:center;align-items:flex-start;font:700 min(5.2vw,9vh)/1 Orbitron,sans-serif;text-align:center;text-shadow:0 0 .32em #ff00868c}
+.controls{position:absolute;top:65%;width:100%;display:grid;justify-items:center;gap:clamp(12px,4dvh,44px)}
+.timer{display:flex;justify-content:center;align-items:flex-start;font:700 min(5.2vw,9vh)/1 Orbitron,sans-serif;text-align:center;text-shadow:0 0 .32em #ff00868c}
 .unit{min-width:1.94em}
 small{display:block;margin-top:1.35em;color:#ff72bd;font:700 clamp(9px,.85vw,16px)/1 Arial,sans-serif;letter-spacing:.28em;padding-left:.28em;text-transform:uppercase}
 i{color:#ff2c94;font:700 .78em/1.09 Arial;width:.58em}
@@ -19,12 +20,12 @@ i{color:#ff2c94;font:700 .78em/1.09 Arial;width:.58em}
  h1{position:absolute;top:43%;height:76vw;transform:translateY(-44%);mask-image:linear-gradient(transparent 26%,black 31% 57%,transparent 61%)}
  main:before,main:after{content:"";position:absolute;inset:0 0 auto;height:34%;background:url(cartel.png) left top/170% 345% no-repeat;mask-image:linear-gradient(black 30%,transparent);z-index:-1}
  main:after{inset:auto 0 0;background-position:right bottom;mask-image:linear-gradient(transparent,black 85%)}
- .timer{top:calc(43% + 17vw);font-size:8vw}
+ .controls{top:calc(43% + 17vw);font-size:8vw}
  small{font-size:1.85vw}
 }
 @media(max-aspect-ratio: 3/4){
  main:before,main:after{background-size:300% 360%}
- .timer{top:calc(43% + 24vw);font-size:10vw}
+ .controls{top:calc(43% + 24vw);font-size:10vw}
  small{font-size:2.2vw}
 }
 @media(min-aspect-ratio: 21/10){
@@ -36,16 +37,34 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visi
 .ready main:before,.ready main:after{display:none}
 .started .timer{display:none}
 .started h1{position:absolute;top:50%;left:50%;transform:translate(-50%,-44%)}
+
+.playlist{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 22px;border-radius:30px;border:1px solid #ff50a9;background:#210010e6;color:white;text-decoration:none;font:700 12px Orbitron,Arial,sans-serif;letter-spacing:.06em;box-shadow:0 0 20px #ff008040,inset 0 0 14px #ff00802b}
+.playlist svg{width:22px;fill:#ff72bd}
+.playlist:hover,.playlist:focus-visible{background:#810044;border-color:white;box-shadow:0 0 22px #ff008099}
+.started .controls{top:calc(50% + min(16vw,28dvh) + 12px)}
+@media(max-height:480px) and (min-aspect-ratio:4/3){
+ .controls{top:61%;gap:8px}
+ .playlist{min-height:40px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .controls{transition:top .95s ease-in-out}
+}
 </style>
 <script defer src="cartel.js?v=center1"></script>
 </head>
 <body>
 <main><canvas aria-hidden="true"></canvas>
 <h1><img src="cartel.png" alt="SUPERNARE³"></h1>
+<div class="controls">
 <div class="timer" role="timer" aria-label="Tiempo restante hasta el 19 de diciembre de 2026 a las 20:30 en Buenos Aires">
 <div class="unit"><span>00</span><small>Horas</small></div><i aria-hidden="true">:</i>
 <div class="unit"><span>00</span><small>Minutos</small></div><i aria-hidden="true">:</i>
 <div class="unit"><span>00</span><small>Segundos</small></div>
+</div>
+<a class="playlist" href="https://open.spotify.com/playlist/1sxOeINiQkbK1jqp2Hv7qz" target="_blank" rel="noopener noreferrer" aria-label="Escuchar playlist en Spotify">
+<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12"/><g fill="none" stroke="#210010" stroke-linecap="round"><path d="M5 8.5Q12 6 19 10" stroke-width="2.2"/><path d="M6 12Q12 10 18 13.4" stroke-width="1.9"/><path d="M7 15.5Q12 14 17 16.6" stroke-width="1.6"/></g></svg>
+Escuchar playlist
+</a>
 </div>
 </main>
 <script>
