@@ -94,27 +94,48 @@ const stops = [
   [g,r,b], [r,r,g],               // green, yellow
   [r,b,g], [r,g,g]                // orange, red
 ].map(rows => rows.flatMap(row => [...row,0,0]));
-let position=0, destination=0, frame;
+const toneDuration=12000, skipDuration=700;
+let position=0, lastTime=performance.now(), skip=null, frame;
+stage.dataset.tone=tones[0];
 function paintTone(value) {
   position=value;
   const index=Math.floor(value);
+  const tone=tones[Math.floor(index/2) % tones.length];
+  if(stage.dataset.tone!==tone) stage.dataset.tone=tone;
   const a=stops[index % stops.length];
   const b=stops[(index+1) % stops.length];
   const mix=value-index;
   const rgb=a.map((v,i) => v+(b[i]-v)*mix);
   matrix.setAttribute('values', [...rgb,0,0,0,1,0].join(' '));
 }
-document.querySelector('.sign-hit').addEventListener('click', () => {
-  cancelAnimationFrame(frame);
-  destination+=2;
-  stage.dataset.tone=tones[(destination/2) % tones.length];
-  const start=performance.now(), from=position;
-  function transition(now) {
-    const t=reduceMotion.matches ? 1 : Math.min(1,Math.max(0,(now-start)/700));
-    paintTone(from+(destination-from)*t*t*(3-2*t));
-    if(t<1) frame=requestAnimationFrame(transition);
+function cycle(now) {
+  const elapsed=Math.max(0,now-lastTime);
+  lastTime=now;
+  if(skip){
+    const t=Math.min(1,Math.max(0,(now-skip.start)/skipDuration));
+    paintTone(skip.from+(skip.to-skip.from)*t*t*(3-2*t));
+    if(t===1) skip=null;
+  } else {
+    paintTone((position+2*elapsed/toneDuration)%stops.length);
   }
-  transition(start);
+  frame=requestAnimationFrame(cycle);
+}
+function syncMotion(){
+  cancelAnimationFrame(frame);
+  if(reduceMotion.matches){
+    if(skip) paintTone(skip.to);
+    skip=null;
+    return;
+  }
+  lastTime=performance.now();
+  frame=requestAnimationFrame(cycle);
+}
+reduceMotion.addEventListener('change',syncMotion);
+syncMotion();
+document.querySelector('.sign-hit').addEventListener('click', () => {
+  const to=(skip?.to ?? Math.floor(position/2)*2)+2;
+  if(reduceMotion.matches) paintTone(to);
+  else skip={from:position,to,start:performance.now()};
 });
 
 const target = Date.parse('2026-12-19T20:30:00-03:00');
