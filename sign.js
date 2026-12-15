@@ -99,6 +99,7 @@ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
 const club=createClub(clock);
 renderer.autoClear=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const mobile=matchMedia('(pointer: coarse), (max-width: 760px)');
 let tx=0,ty=0,rx=0,ry=0,last=0,w,h,width,height;
 function draw(){
  const t=clock.value;
@@ -134,7 +135,10 @@ function animate(now){
  last=now;
  clock.value+=dt*.001;
  const a=1-Math.exp(-dt/130);
- rx+=(tx-rx)*a;ry+=(ty-ry)*a;
+ const idle=mobile.matches && tx===0 && ty===0;
+ const yaw=idle ? .165*Math.sin(clock.value*.82) : tx;
+ const pitch=idle ? .085*Math.sin(clock.value*1.12) : ty;
+ rx+=(yaw-rx)*a;ry+=(pitch-ry)*a;
  draw();
 }
 function aim(x,y){tx=x;ty=y}
